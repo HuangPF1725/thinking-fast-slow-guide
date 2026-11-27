@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>快思慢想查閱手冊</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700&family=Noto+Sans+TC:wght@400;500;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: a field manual. A problem index comes first, then the chapter map in book order, then the toolkit and the critiques. Amber = System 1 (fast), blue = System 2 (slow). */
+:root{
+  --bg:#f4f6f8; --surface:#ffffff; --ink:#18212b; --muted:#5b6672; --line:#dbe1e7;
+  --fast:#b8641a; --fast-soft:#fbeedf; --slow:#2b5b88; --slow-soft:#e3edf7;
+  --warn:#8a5a00; --warn-soft:#fff4d6;
+  --f-display:"Noto Serif TC","Songti TC","PMingLiU",serif;
+  --f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f141a; --surface:#171f28; --ink:#e5eaef; --muted:#9aa5b1; --line:#2a3441;
+  --fast:#eaa15a; --fast-soft:#33271a; --slow:#82afdc; --slow-soft:#1a2838;
+  --warn:#f0c560; --warn-soft:#2f2714; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f141a; --surface:#171f28; --ink:#e5eaef; --muted:#9aa5b1; --line:#2a3441;
+  --fast:#eaa15a; --fast-soft:#33271a; --slow:#82afdc; --slow-soft:#1a2838;
+  --warn:#f0c560; --warn-soft:#2f2714; color-scheme:dark}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.75}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;line-height:1.3;margin:0}
+h2{font-size:1.7rem}
+h3{font-size:1.1rem}
+p{margin:0}
+a{color:var(--slow)}
+:focus-visible{outline:2px solid var(--slow);outline-offset:2px}
+.eyebrow{font-size:.78rem;letter-spacing:.12em;color:var(--muted);font-weight:700}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+
+/* nav */
+nav.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+nav.top .wrap{display:flex;gap:4px 18px;align-items:center;flex-wrap:wrap;padding-block:10px}
+nav.top .brand{font-family:var(--f-display);font-weight:700;margin-right:auto}
+nav.top a{text-decoration:none;color:var(--muted);font-size:.92rem;font-weight:500}
+nav.top a:hover{color:var(--ink)}
+
+/* hero */
+.hero{padding-block:48px 36px;display:grid;grid-template-columns:1.25fr 1fr;gap:32px;align-items:start}
+.hero > *{min-width:0}
+.hero h1{font-size:clamp(2rem,5vw,3rem)}
+.hero .lede{margin-top:16px;color:var(--muted);max-width:34em}
+.lanes{display:grid;gap:10px;margin-top:22px}
+.lane{display:grid;grid-template-columns:5.5em 1fr;gap:12px;align-items:baseline;padding:10px 14px;border-radius:8px}
+.lane.f{background:var(--fast-soft)} .lane.s{background:var(--slow-soft)}
+.lane b{font-family:var(--f-display)}
+.lane.f b{color:var(--fast)} .lane.s b{color:var(--slow)}
+.lane span{font-size:.93rem}
+.demo{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px}
+.demo .q{font-family:var(--f-display);font-size:1.1rem;margin-top:8px}
+.demo .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.btn{font:inherit;font-size:.9rem;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 14px;border-radius:999px;cursor:pointer}
+.btn:hover{border-color:var(--muted)}
+.btn[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.demo .ans{margin-top:14px;font-size:.93rem;border-top:1px dashed var(--line);padding-top:12px}
+.demo .ans .f{color:var(--fast);font-weight:700} .demo .ans .s{color:var(--slow);font-weight:700}
+
+/* sections */
+section.block{padding-block:40px;border-top:1px solid var(--line)}
+.sec-head{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end;justify-content:space-between;margin-bottom:20px}
+.sec-head p{color:var(--muted);max-width:40em;margin-top:6px}
+
+/* problem index */
+.controls{display:grid;gap:12px;margin-bottom:20px}
+.search{width:100%;font:inherit;padding:10px 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.problems{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.prob{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px;display:grid;gap:8px;align-content:start;min-width:0}
+.prob .cat{font-size:.75rem;color:var(--muted);letter-spacing:.08em;font-weight:700}
+.prob h3{font-size:1.02rem}
+.prob .ask{font-size:.9rem;color:var(--muted)}
+.prob .ask::before{content:"先問自己：";color:var(--slow);font-weight:700}
+.chlinks{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
+.chl{font-family:var(--f-mono);font-size:.82rem;text-decoration:none;padding:2px 10px;border-radius:999px;background:var(--slow-soft);color:var(--slow);border:1px solid transparent}
+.chl:hover{border-color:var(--slow)}
+.chl small{font-family:var(--f-body);margin-left:4px}
+.empty{color:var(--muted);padding:20px 0}
+
+/* chapter map */
+.part{margin-top:28px}
+.part-head{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:baseline;padding-bottom:10px;border-bottom:2px solid var(--ink);margin-bottom:12px}
+.part-head .pn{font-family:var(--f-mono);color:var(--muted);font-size:.85rem}
+.part-head p{grid-column:2;color:var(--muted);font-size:.93rem}
+.chapters{display:grid;gap:10px}
+.ch{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px;display:grid;grid-template-columns:3.2em 1fr;gap:4px 14px;transition:box-shadow .3s}
+.ch .n{font-family:var(--f-mono);font-size:1.4rem;color:var(--muted);line-height:1.2}
+.ch .body{min-width:0;display:grid;gap:8px}
+.ch .t{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline}
+.ch .en{font-size:.85rem;color:var(--muted)}
+.ch .gist{max-width:44em}
+.terms{display:flex;gap:6px;flex-wrap:wrap}
+.term{font-size:.78rem;padding:1px 8px;border-radius:4px;background:var(--bg);border:1px solid var(--line);color:var(--muted)}
+.use{font-size:.93rem;padding:8px 12px;background:var(--slow-soft);border-radius:6px}
+.use b{color:var(--slow)}
+.caveat{font-size:.9rem;padding:8px 12px;background:var(--warn-soft);border-radius:6px;color:var(--ink)}
+.caveat b{color:var(--warn)}
+.ch.flash{box-shadow:0 0 0 3px var(--fast)}
+@media (prefers-reduced-motion: reduce){.ch{transition:none}}
+
+/* toolkit */
+.signals{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.signal{padding:6px 12px;border-radius:999px;background:var(--fast-soft);color:var(--ink);font-size:.9rem}
+.signal::before{content:"● ";color:var(--fast)}
+.tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:12px}
+.tool{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;display:grid;gap:10px;align-content:start;min-width:0}
+.tool .src{font-family:var(--f-mono);font-size:.8rem;color:var(--slow)}
+.tool ol{margin:0;padding-left:1.3em;font-size:.93rem;display:grid;gap:4px}
+
+/* ideas, critique, reading */
+.ideas{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px 28px}
+.idea{display:grid;gap:6px;min-width:0}
+.idea h3{font-size:1.05rem}
+.idea p{color:var(--muted);font-size:.95rem}
+table.crit{width:100%;border-collapse:collapse;font-size:.93rem;min-width:620px}
+.tbl{overflow-x:auto}
+.crit th,.crit td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.crit th{font-size:.8rem;color:var(--muted);letter-spacing:.06em}
+.crit td:first-child{font-family:var(--f-mono);white-space:nowrap}
+.reading{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.book{padding:14px 16px;border-left:3px solid var(--slow);background:var(--surface);border-radius:0 8px 8px 0;min-width:0}
+.book b{font-family:var(--f-display)}
+.book p{font-size:.9rem;color:var(--muted);margin-top:4px}
+footer{padding-block:28px 48px;color:var(--muted);font-size:.85rem;border-top:1px solid var(--line)}
+
+@media (max-width:760px){
+  .hero{grid-template-columns:1fr;padding-block:32px 28px}
+  .ch{grid-template-columns:1fr}
+  .ch .n{font-size:1.1rem}
+  h2{font-size:1.45rem}
+}
+</style>
+</head>
+<body>
+
+<nav class="top" aria-label="頁面導覽">
+  <div class="wrap">
+    <span class="brand">快思慢想查閱手冊</span>
+    <a href="#problems">問題索引</a>
+    <a href="#chapters">章節地圖</a>
+    <a href="#tools">工具箱</a>
+    <a href="#ideas">深度思考</a>
+    <a href="#critique">研究爭議</a>
+    <a href="#reading">延伸閱讀</a>
+  </div>
+</nav>
+
+<header class="wrap hero">
+  <div>
+    <div class="eyebrow">THINKING, FAST AND SLOW · DANIEL KAHNEMAN · 2011</div>
+    <h1>遇到問題，翻到對的章節</h1>
+    <p class="lede">這本書的重點不是消除偏誤，因為連作者都做不到。重點是認出「這種情況直覺容易出錯」，在代價高的時候放慢，並且用流程和制度來補強。</p>
+    <div class="lanes">
+      <div class="lane f"><b>系統一</b><span>快、自動、不費力。負責第一印象、聯想、熟練的專業判斷，也是多數偏誤的來源。</span></div>
+      <div class="lane s"><b>系統二</b><span>慢、專注、費力。負責計算與檢查，但很懶，常常直接替系統一的答案背書。</span></div>
+    </div>
+  </div>
+  <aside class="demo" aria-labelledby="demo-title">
+    <div class="eyebrow" id="demo-title">第 3 章的經典題</div>
+    <p class="q">球棒和球共 1.10 美元，球棒比球貴 1 美元。球多少錢？</p>
+    <div class="row" role="group" aria-label="選一個答案">
+      <button class="btn" type="button" id="ans-a" data-a="a" aria-pressed="false">0.10 美元</button>
+      <button class="btn" type="button" id="ans-b" data-a="b" aria-pressed="false">0.05 美元</button>
+    </div>
+    <p class="ans" id="ans-out">先憑第一個浮現的答案選，再往下看。</p>
+  </aside>
+</header>
+
+<main>
+<section class="block" id="problems">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <div class="eyebrow">問題索引</div>
+        <h2>常遇到的情況，該翻哪一章</h2>
+        <p>從你遇到的情況找起。點章節編號會跳到下方章節地圖裡的那一章。</p>
+      </div>
+    </div>
+    <div class="controls">
+      <label for="q" class="eyebrow">搜尋情況或關鍵字（例如：錨定、時程、風險、病人）</label>
+      <input id="q" class="search" type="search" placeholder="輸入關鍵字，問題和章節會一起篩選" autocomplete="off">
+      <div class="chips" id="cats" role="group" aria-label="依情境篩選"></div>
+    </div>
+    <div class="problems" id="plist"></div>
+    <p class="empty" id="pempty" hidden>沒有符合的情況，試試其他關鍵字，或清除篩選。</p>
+  </div>
+</section>
+
+<section class="block" id="chapters">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <div class="eyebrow">章節地圖 · 5 部 38 章</div>
+        <h2>每一章在講什麼、可以用在哪裡</h2>
+        <p>章節編號與英文原版、中文版《快思慢想》相同。中文標題和摘要是重點整理，不是中文版的正式譯名。黃底是研究後來受到質疑的地方。</p>
+      </div>
+    </div>
+    <div id="parts"></div>
+    <p class="empty" id="cempty" hidden>沒有符合的章節。</p>
+  </div>
+</section>
+
+<section class="block" id="tools">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <div class="eyebrow">工具箱</div>
+        <h2>書裡可以直接拿來用的方法</h2>
+        <p>作者認為，個人很難靠意志力改掉偏誤，但組織可以靠流程做到。出現下面這些訊號時，就該拿出工具。</p>
+      </div>
+    </div>
+    <div class="signals">
+      <span class="signal">代價很高、難以挽回</span>
+      <span class="signal">不熟悉的情況</span>
+      <span class="signal">很累、很趕、同時處理很多事</span>
+      <span class="signal">故事太連貫、太順</span>
+      <span class="signal">很有把握，卻從沒得到回饋</span>
+      <span class="signal">牽涉機率和數字</span>
+      <span class="signal">別人先給了一個數字或結論</span>
+    </div>
+    <div class="tools" id="tlist"></div>
+  </div>
+</section>
+
+<section class="block" id="ideas">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <div class="eyebrow">深度思考</div>
+        <h2>讀完這本書，真正該帶走的</h2>
+      </div>
+    </div>
+    <div class="ideas">
+      <div class="idea"><h3>兩個系統是比喻，不是腦區</h3><p>作者明說系統一、系統二是「故事裡的角色」，方便我們描述心智，不是大腦裡兩個獨立的區域。把它當成觀察自己的語言就好。</p></div>
+      <div class="idea"><h3>系統一不是敵人</h3><p>專家的直覺、流暢的技術動作都屬於系統一。問題不在直覺本身，而在於直覺被用在它沒學過的地方：不規律的環境、沒有回饋的判斷、陌生的問題（第 22 章）。</p></div>
+      <div class="idea"><h3>知道偏誤，不代表能避開</h3><p>作者說研究了一輩子，自己的直覺也沒有好多少。錯覺就算知道是假的，看起來還是一樣。比較有效的是辨認情境，再用流程擋住錯誤。</p></div>
+      <div class="idea"><h3>組織比個人更能改善</h3><p>結論章指出，組織可以建立檢核表、事前驗屍、參考類別預測、獨立判斷再討論這些機制。醫療的 time-out、Apgar 評分都是同一種思路。</p></div>
+      <div class="idea"><h3>Humans 不是 Econs</h3><p>經濟學假設人是理性的 Econ，但真實的 Human 受框架、參考點、損失趨避影響。這是行為經濟學和「推力」（nudge）政策的基礎，例如預設選項（第 34 章）。</p></div>
+      <div class="idea"><h3>你在為哪一個自我做決定</h3><p>經驗自我和記憶自我常常不一致（第 35–38 章）。我們依記憶做選擇，但日子是一刻一刻過的。這也是最貼近臨床的一部分：大腸鏡的峰終定律研究。</p></div>
+      <div class="idea"><h3>雜訊是另一半的問題</h3><p>本書談的是偏誤，也就是系統性往同一個方向錯。作者 2021 年的《雜訊》補上另一半：同樣的案子，不同人或同一個人在不同時間，判斷會不一樣。</p></div>
+      <div class="idea"><h3>讀的時候保持懷疑</h3><p>這本書出版後，心理學經歷了「再現性危機」，有些章節的研究站不住了（見下方）。核心的捷思法與展望理論大致穩固，社會促發、自我耗損則要保守看待。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="critique">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <div class="eyebrow">研究爭議</div>
+        <h2>出版後被質疑或修正的地方</h2>
+        <p>引用這些章節做演講或衛教前，先看這張表。</p>
+      </div>
+    </div>
+    <div class="tbl">
+      <table class="crit">
+        <thead><tr><th>章</th><th>書中說法</th><th>後來的狀況</th><th>怎麼看</th></tr></thead>
+        <tbody>
+          <tr><td>4</td><td>社會促發：看到與老人有關的詞，走路會變慢；看到錢，會變得比較自私</td><td>多項重複實驗失敗。作者 2012 年發公開信警告這個領域，2017 年也承認自己過度相信這些研究</td><td>概念可以參考，效果大小不可信</td></tr>
+          <tr><td>3</td><td>自我耗損：自制力像肌肉，用了會累</td><td>2016 年 23 個實驗室的大型重複實驗，效果接近零</td><td>疲勞會影響判斷，但「意志力會用完」的機制有爭議</td></tr>
+          <tr><td>3</td><td>以色列假釋法官在餐前核准率下降，餐後回升</td><td>有學者指出案件排序並非隨機（例如沒有律師的案件常排在後面），也有人質疑效果大得不合理</td><td>當作例子可以，當作證據要保守</td></tr>
+          <tr><td>10</td><td>籃球的「熱手」是錯覺</td><td>2018 年 Miller 和 Sanjurjo 證明原研究的統計方法有偏差，修正後熱手效應可能存在</td><td>小樣本的叢集仍常被誤讀，但這個例子不再成立</td></tr>
+          <tr><td>26</td><td>損失趨避：損失的痛大約是獲利的 2 倍</td><td>有研究認為損失趨避在小金額或某些情境下很弱，倍數也因情境而異</td><td>現象普遍存在，但倍數不是常數</td></tr>
+          <tr><td>37</td><td>年收入超過約 7.5 萬美元後，日常情緒不再改善</td><td>2023 年作者與 Killingsworth 合作研究：多數人的幸福感隨收入持續上升，只有最不快樂的一群在高收入後趨平</td><td>以 2023 年的修正版本為準</td></tr>
+          <tr><td>全書</td><td>捷思法常導致錯誤</td><td>Gerd Gigerenzer 等人認為，在真實且不確定的環境裡，簡單的捷思法常常很有效（生態理性）</td><td>兩邊都對：要看環境適不適合那個捷思法</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="reading">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <div class="eyebrow">延伸閱讀</div>
+        <h2>讀完之後可以接著讀</h2>
+      </div>
+    </div>
+    <div class="reading">
+      <div class="book"><b>Noise（雜訊）</b><span class="mono"> · 2021</span><p>Kahneman、Sibony、Sunstein。判斷不一致的問題，含醫療診斷的例子，以及「決策衛生」的做法。</p></div>
+      <div class="book"><b>Nudge（推力）</b><span class="mono"> · 2008</span><p>Thaler、Sunstein。把本書的發現用在政策和制度設計上，例如預設選項。</p></div>
+      <div class="book"><b>The Undoing Project（橡皮擦計畫）</b><span class="mono"> · 2016</span><p>Michael Lewis。康納曼與特沃斯基合作的故事，幫助理解這些研究是怎麼來的。</p></div>
+      <div class="book"><b>Sources of Power</b><span class="mono"> · 1998</span><p>Gary Klein。第 22 章的另一方，說明專家直覺在什麼情況下有效。</p></div>
+      <div class="book"><b>Superforecasting（超級預測）</b><span class="mono"> · 2015</span><p>Tetlock、Gardner。怎麼用外部觀點和持續回饋練出更準的預測。</p></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">依 Daniel Kahneman《Thinking, Fast and Slow》（2011）整理，中文版為《快思慢想》（天下文化）。摘要為重點整理，引用前請對照原書。</div>
+</footer>
+
+<script>
+const PARTS=[
+ {n:"Part I",zh:"兩個系統",en:"Two Systems",d:"認識故事裡的兩個角色：直覺怎麼運作、為什麼系統二常常不出手。",from:1,to:9},
+ {n:"Part II",zh:"捷思與偏誤",en:"Heuristics and Biases",d:"直覺在機率和統計上最常出錯的地方。",from:10,to:18},
+ {n:"Part III",zh:"過度自信",en:"Overconfidence",d:"我們以為自己懂的，比實際上多。",from:19,to:24},
+ {n:"Part IV",zh:"選擇",en:"Choices",d:"人在風險和不確定中怎麼做決定：展望理論與框架效應。",from:25,to:34},
+ {n:"Part V",zh:"兩個自我",en:"Two Selves",d:"經驗自我與記憶自我，以及什麼才算過得好。",from:35,to:38}
+];
+const CH={
+1:["The Characters of the Story","兩個角色","系統一自動、快速、不費力；系統二專注、費力、負責檢查。我們以為自己是系統二，其實多數判斷來自系統一。錯覺即使知道是假的也不會消失，只能學會辨認容易出錯的情境。",["系統一／系統二","錯覺","看不見的大猩猩"],"認知偏誤沒辦法靠「知道」消除，只能靠察覺高風險情境，然後放慢。"],
+2:["Attention and Effort","注意力與費力","系統二的資源有限，費力時瞳孔會放大。忙著做困難的事時，連明顯的東西都會視而不見。人天生傾向省力。",["心理努力","最小努力法則"],"同時處理很多事或一直被打斷時，系統二的檢查功能會下降。"],
+3:["The Lazy Controller","懶惰的控制者","系統二能不出手就不出手，常直接替系統一的答案背書（球棒和球）。專心做別的事、疲勞、剛用過自制力時，更容易只憑直覺。",["球棒和球","心流","自我耗損"],"值班尾聲、連續看了很多病人之後，重大決定前先安排第二次確認。","自我耗損的大型重複實驗未能複製；以色列假釋法官研究也有其他解釋。"],
+4:["The Associative Machine","聯想機器","一個念頭會自動激發一連串相關的念頭，影響之後的感知和行為，這叫促發效應。",["促發","聯想的連貫性"],"把促發當成理解自己的概念，不要當成可靠的效果大小。","本章多數社會促發研究重複實驗失敗，作者 2017 年承認過度相信。"],
+5:["Cognitive Ease","認知放鬆","熟悉、清楚、重複、心情好，都會讓事情「感覺」比較真、比較好。認知緊繃時反而比較警覺、比較會挑錯。",["認知放鬆","曝光效應","流暢度"],"一份講義讀到很熟，不代表真的會了。熟悉感不等於正確，考前要用自我測驗檢查。"],
+6:["Norms, Surprises, and Causes","常態、驚訝與因果","系統一隨時維護一個「什麼才正常」的模型，並自動替事件找原因，就算只是巧合也一樣。",["常態","因果直覺"],"病人突然變化時，第一個浮現的因果故事不一定是對的。"],
+7:["A Machine for Jumping to Conclusions","急著下結論的機器","WYSIATI（眼前所見就是全部）：只用手上的資訊編出最連貫的故事，不問缺了什麼。月暈效應和確認偏誤也從這裡來。對策是先讓每個人獨立判斷，再一起討論。",["WYSIATI","月暈效應","確認偏誤","獨立判斷"],"臨床上的過早結案就是這個。開會討論前，先讓每個人各自寫下意見。"],
+8:["How Judgments Happen","判斷如何發生","系統一持續自動做基本評估，例如危不危險、好不好。它會在不同量尺之間做強度對應，也會順便算了沒被要求的東西（心智散彈槍）。",["基本評估","強度對應","心智散彈槍"],"看到外表、口音、穿著就自動產生評價，自己不一定察覺。"],
+9:["Answering an Easier Question","回答比較簡單的問題","遇到難題時，系統一會偷偷換成一個簡單的問題來回答，例如用「現在心情好不好」回答「最近過得幸不幸福」。",["替代","捷思法","情感捷思"],"問自己：我現在回答的，還是原本被問的那個問題嗎？"],
+10:["The Law of Small Numbers","小數法則","小樣本很容易出現極端結果，人卻會替它找原因。美國腎癌發生率最低和最高的郡，都是人口少的鄉村小郡。",["樣本大小","極端值","隨機叢集"],"小型研究的效果特別大時要存疑。做統合分析時，留意小樣本研究的效應。","書中「熱手是錯覺」的例子，2018 年被指出原研究統計有偏差。"],
+11:["Anchors","錨定","先看到的數字會拉住後面的估計，就算那個數字明顯無關（幸運輪、擲骰子）。原因有兩個：系統二調整得不夠，以及系統一被促發。",["錨定效應","調整不足"],"轉診單上的診斷、上一位醫師的印象都是錨。談判時，先開價的人有優勢。"],
+12:["The Science of Availability","可得性","用「想起來容不容易」判斷一件事有多常見。要你列出 12 個自己很果斷的例子，比列 6 個難，結果反而覺得自己沒那麼果斷。",["可得性捷思","提取的容易度"],"最近剛遇過的罕見病例，會讓你高估它的盛行率。"],
+13:["Availability, Emotion, and Risk","可得性、情緒與風險","情緒強烈、媒體大量報導的風險會被高估。可得性串聯會把小事放大成公共恐慌。人也常用喜不喜歡來判斷風險和好處。",["情感捷思","可得性串聯","機率忽略"],"病人看了新聞而害怕某個副作用時，先理解恐懼從哪裡來，再給數字。"],
+14:["Tom W's Specialty","Tom W 的主修","人只看「像不像」（代表性），忽略基本比率。原則是先以基本比率為錨，再依證據的診斷力小幅調整。",["代表性捷思","基本比率","貝氏推論"],"判讀檢驗前，先想盛行率（事前機率）。症狀再典型，也要先考慮常見的病。"],
+15:["Linda: Less Is More","琳達：少即是多","越詳細、越有畫面的故事，感覺越可能發生。但「A 而且 B」的機率不可能大於「A」，這叫連言謬誤。",["連言謬誤","少即是多"],"一個環環相扣的病程推論，每多一個環節，整體成立的機率就更低。"],
+16:["Causes Trump Statistics","因果勝過統計","有因果意義的基本比率（這家計程車公司常肇事）比單純的統計更容易被採用。人很難從統計數字學到教訓，卻會從單一個案學到。",["因果基本比率","計程車問題"],"衛教時，用一個具體的故事帶出數字，比只講數字有效。"],
+17:["Regression to the Mean","迴歸平均值","極端的表現之後，通常會往平均靠攏，跟獎懲無關。飛行教官以為罵了會變好、誇了會變差，其實是迴歸。人會替迴歸編出因果解釋。",["迴歸平均值","對照組"],"病人通常在最糟的時候就醫，之後本來就會好轉一些，所以療效需要對照組。帶學弟妹時，也別誤以為罵比誇有效。"],
+18:["Taming Intuitive Predictions","馴服直覺預測","直覺預測太極端，因為它把證據的強度直接對應成結果。修正方法：從基本比率出發，往直覺的方向移動，移動多少要看證據和結果的相關有多高。",["回歸式預測","相關係數"],"預測學生表現、研究成果或病人預後時，用工具箱裡的四個步驟修正。"],
+19:["The Illusion of Understanding","理解的錯覺","敘事謬誤：事後把過去編成合理的故事。後見之明讓我們覺得「早就知道了」；結果偏誤讓我們用結果來評價決定。",["敘事謬誤","後見之明","結果偏誤"],"併發症討論會時，用「當時知道什麼、合不合理」來評估決定，不要只看結果。"],
+20:["The Illusion of Validity","效度的錯覺","就算知道自己的預測不準，信心也不會下降（以色列軍官評選）。基金經理人的年度績效幾乎沒有持續性。主觀信心只反映故事有多連貫。",["效度錯覺","技能錯覺"],"「我很有把握」不是證據。要看的是自己過去預測的準確紀錄。"],
+21:["Intuitions vs. Formulas","直覺與公式","Paul Meehl 發現簡單的公式常常勝過專家判斷，Apgar 評分就是例子。作者自己設計的結構化面試：選最多 6 項特質，每項獨立評分，最後加總。",["臨床與統計預測","Apgar 評分","結構化面試"],"能用評分量表或檢核表的決定，就不要只靠印象。"],
+22:["Expert Intuition: When Can We Trust It?","專家直覺何時可信","與 Gary Klein 的對話。直覺可信要有兩個條件：環境夠規律，而且有長期練習和快速明確的回饋。消防員、棋手符合；股市、長期政治預測不符合。",["有效環境","回饋","辨識"],"檢視自己的專業：哪些判斷有即時回饋（例如操作或手術中的即時判讀），哪些沒有（例如長期預後）。"],
+23:["The Outside View","外部觀點","規劃謬誤：只看自己計畫的細節（內部觀點），會嚴重低估時間和成本。對策是找參考類別，先看類似計畫的平均結果，再依自己的情況調整。",["規劃謬誤","內部／外部觀點","參考類別預測"],"估計論文、博士學位、研究計畫的時程前，先問：類似的計畫通常要花多久？"],
+24:["The Engine of Capitalism","資本主義的引擎","樂觀偏誤推動創業和冒險，但也讓人忽略競爭和失敗率。對策是事前驗屍：假設一年後失敗了，寫下失敗的原因。",["樂觀偏誤","競爭忽略","事前驗屍"],"新計畫開始前，開一次事前驗屍會議。"],
+25:["Bernoulli's Errors","伯努利的錯誤","傳統效用理論只看財富的最後狀態，忽略參考點。同樣有 500 萬，從 100 萬變來和從 900 萬掉下來，感受完全不同。學界因為太相信理論，很久都沒發現這個錯誤。",["效用理論","參考點","理論引發的盲目"],"「變化」比「狀態」更影響人的感受。"],
+26:["Prospect Theory","展望理論","三個原則：以參考點評估得失、敏感度遞減、損失趨避。損失的痛，大約是同等獲利的 1.5 到 2.5 倍。",["展望理論","損失趨避","敏感度遞減"],"治療選擇如果被描述成「失去」什麼，病人會更抗拒。","損失趨避的倍數因情境而異，小金額時可能很弱。"],
+27:["The Endowment Effect","稟賦效應","東西一旦屬於自己，想賣的價格就比願意買的價格高很多（馬克杯實驗）。本來就是要拿去交易的東西，則沒有這個效應。",["稟賦效應","願付價格與願受價格"],"要換掉用慣的器材或流程時，留意「捨不得」是否讓你高估了現狀。"],
+28:["Bad Events","壞事","壞事比好事影響大。目標會變成參考點：高爾夫選手推保帕球比推抓鳥球更準。人對「不公平的損失」特別在意。",["負面優勢","目標即參考點","公平"],"經營團隊或關係時，一次負面的互動需要很多次正面的互動才能抵銷。"],
+29:["The Fourfold Pattern","四重模式","把機率權重和得失結合起來：高機率獲利時避險、高機率損失時冒險、低機率獲利時冒險（彩券）、低機率損失時避險（保險）。",["確定效應","可能性效應","四重模式"],"病人面對幾乎一定的損失時（例如末期），可能會選擇冒險的治療，這是可以預期的模式。"],
+30:["Rare Events","罕見事件","生動、容易想像的罕見事件會被高估。「每 1 萬人有 1,286 人死亡」聽起來比「24.14%」更可怕，這叫分母忽略。",["分母忽略","生動性","過度加權"],"說明併發症風險時，同時給百分比和「每 1,000 人有幾人」，避免無意間嚇到或安撫病人。"],
+31:["Risk Policies","風險政策","窄框架（每個決定分開看）讓人對小風險過度保守，廣框架則把很多決定合起來看。可以替自己訂風險政策，例如投資不要天天看。",["窄框架／廣框架","風險政策"],"替自己訂規則，例如投資每季才看一次，不要每次都重新糾結。"],
+32:["Keeping Score","記分","心理帳戶；處分效應（賣掉賺錢的、留著賠錢的）；沉沒成本；後悔和責任感讓人偏好預設選項。",["心理帳戶","處分效應","沉沒成本","後悔"],"研究計畫已經投入很多卻沒希望時，問自己：如果今天才開始，我還會做嗎？"],
+33:["Reversals","偏好反轉","單獨評估和並列評估的結論可能相反。單獨看時，完好的小字典勝出；並排看時，字比較多但封面破損的大字典勝出。",["單獨評估","並列評估","偏好反轉"],"選工作、選儀器時，把選項並排比較，也想想單獨使用時的感受。"],
+34:["Frames and Reality","框架與現實","同一個事實換個說法，選擇就會改變。「術後一個月存活率 90%」比「死亡率 10%」讓更多人選擇手術，醫師也一樣。器官捐贈率主要由預設選項決定。",["框架效應","亞洲疾病問題","預設選項"],"知情同意時，存活率和死亡率都說。設計流程時，善用預設選項。"],
+35:["Two Selves","兩個自我","經驗自我活在當下，記憶自我負責回顧和做決定。記憶遵守峰終定律，而且忽略持續時間。大腸鏡研究中，結尾多延長一段比較不痛的時間，病人記得的整體痛苦反而比較少。",["經驗自我／記憶自我","峰終定律","持續時間忽略"],"醫療上的啟示：檢查或治療結尾的感受會影響病人怎麼記得這次檢查，也影響他願不願意回來追蹤。"],
+36:["Life as a Story","人生如故事","我們用故事來評價人生，重視結局和重要時刻，不重視長度。旅行拍照常常是為了記憶自我。",["敘事","結局"],"做選擇時想一想：我是為了當下的體驗，還是為了之後的回憶？"],
+37:["Experienced Well-Being","經驗中的幸福","用日重建法（DRM）和 U 指數測量每段時間的感受，發現通勤和跟上司相處最不愉快。書中說收入超過約 7.5 萬美元後，日常情緒不再改善。",["日重建法","U 指數","收入與幸福"],"想讓日子過得好一點，調整時間怎麼用（少通勤、多陪喜歡的人）比追求收入有效。","2023 年作者參與的研究修正：多數人的幸福感隨收入持續上升。"],
+38:["Thinking About Life","思考人生","聚焦錯覺：「當你在想一件事時，沒有任何事像你想的那麼重要。」人會高估氣候、收入、身體狀況對長期幸福的影響，因為人會適應。",["聚焦錯覺","適應","情感預測"],"為了搬家、升遷、買車做重大改變前，問自己：一年後我還會常常想到它嗎？"]
+};
+const CATS=["全部","臨床判斷","研究與數據","讀書與工作","溝通與衛教","錢與風險","生活與幸福"];
+const PROBS=[
+ ["臨床判斷","第一印象很強，診斷好像很明顯","還缺哪些資訊？如果不是這個診斷，還可能是什麼？",[7,9,11]],
+ ["臨床判斷","判讀檢驗結果：陽性代表真的有病嗎","這個病在這群人裡的盛行率是多少？",[14,16]],
+ ["臨床判斷","我的臨床直覺可以信嗎","這類判斷我有沒有得到過快速、明確的回饋？",[22,20,21]],
+ ["臨床判斷","值班很累，還得做重要決定","可以晚一點決定，或找人再確認一次嗎？",[3,2]],
+ ["臨床判斷","併發症或不好的結果，事後檢討","以當時知道的資訊來看，這個決定合理嗎？",[19]],
+ ["臨床判斷","轉診單或前一位醫師的診斷影響我","如果沒看到別人的結論，我自己會怎麼想？",[11,7]],
+ ["研究與數據","小型研究的結果很驚人","樣本多大？大樣本的研究結果是什麼？",[10,17,18]],
+ ["研究與數據","治療後病人變好了，是治療有效嗎","沒治療的話，會不會自己好轉（迴歸平均值）？有沒有對照組？",[17,10]],
+ ["研究與數據","估計論文、計畫或學位要花多久","類似的計畫，通常實際花了多久？",[23,24]],
+ ["研究與數據","計畫投入很多，但看起來沒希望","如果今天才開始，我還會做嗎？",[32,24]],
+ ["研究與數據","預測學生、研究或病人的結果","從平均值出發，證據真的強到可以預測得這麼極端嗎？",[18,14]],
+ ["讀書與工作","讀了好幾遍，感覺都會了","不看筆記，我能自己寫出來或答對題目嗎？",[5,12]],
+ ["讀書與工作","計畫開始前，想找出漏洞","假設一年後失敗了，最可能的原因是什麼？",[24,23]],
+ ["讀書與工作","開會時大家很快就有共識","每個人在討論前，有沒有先各自寫下意見？",[7,24]],
+ ["讀書與工作","面試、評分、審查要公平","評分項目定好了嗎？每項有沒有獨立評分？",[21,7,33]],
+ ["讀書與工作","帶學弟妹：罵了變好，誇了變差","這是不是只是表現往平均回歸？",[17]],
+ ["溝通與衛教","跟病人說明手術或檢查的風險","存活率和死亡率都說了嗎？有沒有給「每 1,000 人有幾人」？",[34,30,13]],
+ ["溝通與衛教","病人因新聞而害怕某個副作用","恐懼來自生動的個案，還是實際的機率？",[13,12,30]],
+ ["溝通與衛教","想讓衛教更有說服力","有沒有一個具體的故事，配上清楚的數字？",[16,5,34]],
+ ["溝通與衛教","想讓病人對檢查有好的回憶","檢查的結尾和最不舒服的時刻處理好了嗎？",[35,36]],
+ ["錢與風險","談判、議價、提出第一個數字","對方的數字是不是正在錨定我？",[11]],
+ ["錢與風險","股票賠錢捨不得賣，賺錢急著賣","如果現在手上是現金，我會買這支嗎？",[32,26,31]],
+ ["錢與風險","很怕損失，不敢改變現狀","我是因為現狀比較好，還是只是不想失去？",[26,27,28]],
+ ["錢與風險","小機率大事件：保險、彩券、罕見副作用","實際機率是多少？我是被可能性還是確定性左右？",[29,30]],
+ ["錢與風險","每一筆投資都很糾結","可以訂一條長期規則，把所有決定合起來看嗎？",[31,32]],
+ ["錢與風險","創業或新挑戰，覺得一定會成功","同類型的人或計畫，成功率實際上是多少？",[24,23]],
+ ["生活與幸福","要為某件事大改生活（搬家、買車、升遷）","一年後，我還會常常想到這件事嗎？",[38,37]],
+ ["生活與幸福","想讓每天過得更好","哪些時段最不愉快？可以減少嗎？",[37,35]],
+ ["生活與幸福","回想一段經驗是好是壞","我記得的是整段經驗，還是最高峰和結尾？",[35,36]],
+ ["生活與幸福","覺得某件事「很有道理」就相信了","是因為證據好，還是因為熟悉、順口？",[5,4,9]]
+];
+const TOOLS=[
+ ["參考類別預測","第 23 章",["找出一群和這次相似的過去案例（參考類別）","查這類案例的平均結果，例如實際花費的時間","以這個平均為起點","再依這次的特殊情況小幅調整"]],
+ ["事前驗屍","第 24 章",["計畫決定後、正式開始前，召集參與的人","請大家假設：一年後，這個計畫徹底失敗了","每個人花 5–10 分鐘，獨立寫下失敗的原因","整理後，修改計畫或加上預防措施"]],
+ ["先獨立判斷，再討論","第 7 章",["討論前，請每個人先寫下自己的判斷","寫下時不要互相交流","收齊後再公開討論","讓資淺的人先發言，避免被資深的人錨定"]],
+ ["結構化評分","第 21 章",["選出最多 6 項重要特質，彼此盡量獨立","每項定好具體的評分標準（例如 1–5 分）","一次只評一項，不要被整體印象帶著走","加總後，以總分為準，不要再用直覺推翻"]],
+ ["修正直覺預測","第 18 章",["寫下基本比率（平均值）","寫下直覺的預測","估計證據和結果的相關程度（0 到 1）","從平均值往直覺移動，移動的比例等於相關程度"]],
+ ["先看基本比率","第 14 章",["先問：這種情況在這群人裡有多常見？","以這個盛行率為起點","問：眼前的證據有多大的診斷力？","證據不可靠時，結論要靠近基本比率"]],
+ ["廣框架與風險政策","第 31 章",["把很多個小決定當成一組來看","替同類型的決定訂一條規則","例如保險自付額一律選高的、投資每季才看一次","遵守規則，不要每次都重新糾結"]],
+ ["換個框架再想一次","第 34 章",["把同一個數字，用得與失各說一次（存活率／死亡率）","把百分比換成「每 1,000 人有幾人」","把選項單獨看一次，再並排看一次（第 33 章）","如果結論改變了，代表你被框架影響"]]
+];
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let cat="全部"; try{const c=localStorage.getItem("tfs-cat"); if(c&&CATS.includes(c)) cat=c;}catch(e){}
+
+// category chips
+$("#cats").innerHTML=CATS.map((c,i)=>`<button class="btn" type="button" id="cat-${i}" data-c="${esc(c)}" aria-pressed="${c===cat}">${esc(c)}</button>`).join("");
+$("#cats").addEventListener("click",e=>{const b=e.target.closest("button"); if(!b) return; cat=b.dataset.c;
+  try{localStorage.setItem("tfs-cat",cat)}catch(err){}
+  document.querySelectorAll("#cats button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.c===cat)); render();});
+
+// chapters
+$("#parts").innerHTML=PARTS.map(p=>{
+  let html=`<div class="part" data-part="${p.from}"><div class="part-head"><span class="pn">${p.n}</span><h3>${p.zh} <span class="en" style="font-family:var(--f-body);font-weight:400;font-size:.85rem;color:var(--muted)">${p.en}</span></h3><p>${p.d}</p></div><div class="chapters">`;
+  for(let n=p.from;n<=p.to;n++){const c=CH[n];
+    html+=`<article class="ch" id="ch-${n}" data-text="${esc([n,c[0],c[1],c[2],c[3].join(" "),c[4],c[5]||""].join(" ").toLowerCase())}">
+      <div class="n">${String(n).padStart(2,"0")}</div>
+      <div class="body">
+        <div class="t"><h3>${esc(c[1])}</h3><span class="en">${esc(c[0])}</span></div>
+        <p class="gist">${esc(c[2])}</p>
+        <div class="terms">${c[3].map(t=>`<span class="term">${esc(t)}</span>`).join("")}</div>
+        <p class="use"><b>用在你身上：</b>${esc(c[4])}</p>
+        ${c[5]?`<p class="caveat"><b>研究爭議：</b>${esc(c[5])}</p>`:""}
+      </div></article>`;}
+  return html+"</div></div>";}).join("");
+
+// tools
+$("#tlist").innerHTML=TOOLS.map(t=>`<div class="tool"><div class="src">${esc(t[1])}</div><h3>${esc(t[0])}</h3><ol>${t[2].map(s=>`<li>${esc(s)}</li>`).join("")}</ol></div>`).join("");
+
+function render(){
+  const q=$("#q").value.trim().toLowerCase();
+  const list=PROBS.filter(p=>(cat==="全部"||p[0]===cat)&&(!q||(p.join(" ")+" "+p[3].map(n=>CH[n][1]+" "+CH[n][0]).join(" ")).toLowerCase().includes(q)));
+  $("#plist").innerHTML=list.map(p=>`<div class="prob"><div class="cat">${esc(p[0])}</div><h3>${esc(p[1])}</h3><p class="ask">${esc(p[2])}</p>
+    <div class="chlinks">${p[3].map(n=>`<a class="chl" href="#ch-${n}" data-ch="${n}">${n}<small>${esc(CH[n][1])}</small></a>`).join("")}</div></div>`).join("");
+  $("#pempty").hidden=list.length>0;
+  let shown=0;
+  document.querySelectorAll(".ch").forEach(el=>{const ok=!q||el.dataset.text.includes(q); el.hidden=!ok; if(ok) shown++;});
+  document.querySelectorAll(".part").forEach(pt=>{pt.hidden=![...pt.querySelectorAll(".ch")].some(c=>!c.hidden);});
+  $("#cempty").hidden=shown>0;
+}
+$("#q").addEventListener("input",render);
+document.addEventListener("click",e=>{const a=e.target.closest(".chl"); if(!a) return;
+  const el=document.getElementById("ch-"+a.dataset.ch); if(!el) return;
+  if(el.hidden){$("#q").value=""; render();}
+  e.preventDefault(); el.scrollIntoView({block:"start"});
+  el.classList.add("flash"); setTimeout(()=>el.classList.remove("flash"),1600);});
+
+// bat & ball
+document.querySelector(".demo .row").addEventListener("click",e=>{const b=e.target.closest("button"); if(!b) return;
+  document.querySelectorAll(".demo .row button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+  $("#ans-out").innerHTML=b.dataset.a==="a"
+   ?`<span class="f">系統一的答案。</span>如果球是 0.10，球棒就是 1.10，合計 1.20。正確答案是 0.05。超過一半的名校大學生答錯，原因不是不會算，而是系統二懶得檢查。`
+   :`<span class="s">正確。</span>你可能也先想到 0.10，再停下來驗算。這個「停下來」就是系統二出手。第 3 章談的就是它有多常偷懶。`;});
+
+render();
+</script>
+</body>
+</html>
